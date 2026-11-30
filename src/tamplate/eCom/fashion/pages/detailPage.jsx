@@ -81,7 +81,7 @@ export default function FashionDetailPage({
                 <div className="text-3xl font-black text-primary font-mono">${item.price}</div>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
                 <button
                   onClick={() => onToggleWishlist && onToggleWishlist(item)}
                   className="btn btn-outline btn-circle btn-sm"

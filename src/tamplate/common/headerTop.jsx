@@ -33,14 +33,15 @@ export default function HeaderTop({
   }, []);
 
   return (
-    <div className="bg-base-200 text-base-content/80 text-xs border-b border-base-300 py-2 px-4 sm:px-8">
+    <div className="bg-base-200 text-base-content/80 text-xs border-b border-base-300 py-1.5 px-3 sm:px-8 w-full max-w-full">
       <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
         
         {/* Live JavaScript Date and Clock */}
-        <div className="flex items-center gap-3.5 flex-wrap">
-          <div className="flex items-center gap-1.5 text-primary font-bold bg-base-100 px-2.5 py-0.5 rounded-full border border-base-300 shadow-xs text-[11px]">
+        <div className="flex items-center gap-2 sm:gap-3.5 flex-wrap">
+          <div className="flex items-center gap-1.5 text-primary font-bold bg-base-100 px-2 py-0.5 rounded-full border border-base-300 shadow-xs text-[10px] sm:text-[11px]">
             <LuClock />
-            <span>{clock || "Loading Clock..."}</span>
+            <span className="hidden sm:inline">{clock || "Loading Clock..."}</span>
+            <span className="sm:hidden">{clock ? clock.split('|')[1]?.trim() || clock : "Loading..."}</span>
           </div>
 
           <a href={`tel:${phone}`} className="flex items-center gap-1 hover:text-primary transition-colors hidden sm:flex">
@@ -55,12 +56,13 @@ export default function HeaderTop({
         </div>
 
         {/* Domain Badge, Social Links and Cart / Portal */}
-        <div className="flex items-center gap-3.5 ml-auto">
+        <div className="flex items-center gap-2 sm:gap-3.5 ml-auto flex-wrap">
           <Link
             to="/websites"
             className="btn btn-xs btn-primary font-bold gap-1 rounded-lg shadow-xs"
           >
-            <span>Website Kits (Ready to Copy)</span>
+            <span className="hidden sm:inline">Website Kits (Ready to Copy)</span>
+            <span className="sm:hidden">Web Kits</span>
           </Link>
 
           <div className="hidden lg:flex items-center gap-1 px-2 py-0.5 rounded-md bg-base-300 text-[10px] font-extrabold uppercase tracking-wider text-base-content/70">
@@ -68,7 +70,7 @@ export default function HeaderTop({
             <span>Active: {domainTitle}</span>
           </div>
 
-          <div className="flex items-center gap-2 border-r border-base-300 pr-3">
+          <div className="hidden sm:flex items-center gap-2 border-r border-base-300 pr-3">
             <a href="#facebook" aria-label="Facebook" className="hover:text-primary transition-colors"><FaFacebookF /></a>
             <a href="#twitter" aria-label="Twitter" className="hover:text-primary transition-colors"><FaTwitter /></a>
             <a href="#instagram" aria-label="Instagram" className="hover:text-primary transition-colors"><FaInstagram /></a>
@@ -91,7 +93,8 @@ export default function HeaderTop({
             </>
           ) : (
             <Link to="/service/hospital/appointment" className="flex items-center gap-1 hover:text-primary font-bold text-primary">
-              <span>Book Appointment</span>
+              <span className="hidden sm:inline">Book Appointment</span>
+              <span className="sm:hidden">Book</span>
             </Link>
           )}
 

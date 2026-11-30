@@ -36,16 +36,16 @@ export default function FashionBanner({ slides: propSlides, onShopClick }) {
           }`}
         >
           <img src={s.img} alt={s.title} className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-r from-base-100 via-base-100/90 to-transparent"></div>
+          <div className="absolute inset-0 bg-gradient-to-t from-base-100 via-base-100/85 to-base-100/40 sm:bg-gradient-to-r sm:from-base-100 sm:via-base-100/90 sm:to-transparent"></div>
         </div>
       ))}
 
       <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-8 w-full">
-        <div className="max-w-xl space-y-4">
+        <div className="max-w-xl space-y-3 sm:space-y-4">
           <span className="badge badge-primary font-bold text-xs gap-1 shadow-xs">
             <LuSparkles /> {active.tag || 'NEW SEASON'}
           </span>
-          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-base-content leading-tight">
+          <h1 className="text-xl sm:text-4xl lg:text-5xl font-black text-base-content leading-tight">
             {active.title}
           </h1>
           <p className="text-xs sm:text-sm text-base-content/80 leading-relaxed font-normal">
@@ -60,10 +60,10 @@ export default function FashionBanner({ slides: propSlides, onShopClick }) {
         </div>
       </div>
 
-      <button onClick={() => setCurrent((c) => (c - 1 + slides.length) % slides.length)} className="absolute left-4 top-1/2 -translate-y-1/2 z-30 btn btn-circle btn-sm btn-ghost bg-base-100/50" aria-label="Previous slide">
+      <button onClick={() => setCurrent((c) => (c - 1 + slides.length) % slides.length)} className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-30 btn btn-circle btn-sm btn-ghost bg-base-100/50" aria-label="Previous slide">
         <LuChevronLeft className="text-lg" />
       </button>
-      <button onClick={() => setCurrent((c) => (c + 1) % slides.length)} className="absolute right-4 top-1/2 -translate-y-1/2 z-30 btn btn-circle btn-sm btn-ghost bg-base-100/50" aria-label="Next slide">
+      <button onClick={() => setCurrent((c) => (c + 1) % slides.length)} className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-30 btn btn-circle btn-sm btn-ghost bg-base-100/50" aria-label="Next slide">
         <LuChevronRight className="text-lg" />
       </button>
     </div>

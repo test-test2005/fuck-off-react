@@ -104,14 +104,14 @@ function AppLayout() {
 
   if (isComponentHub) {
     return (
-      <div className="min-h-screen bg-base-100 text-base-content font-sans">
+      <div className="min-h-screen bg-base-100 text-base-content font-sans w-full max-w-full overflow-x-hidden">
         <Outlet context={contextValue} />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-base-100 text-base-content flex flex-col font-sans transition-colors duration-200">
+    <div className="min-h-screen bg-base-100 text-base-content flex flex-col font-sans transition-colors duration-200 w-full max-w-full overflow-x-hidden">
       
       {/* COMMON HEADER TOP */}
       <HeaderTop
@@ -132,7 +132,7 @@ function AppLayout() {
       />
 
       {/* ACTIVE ROUTE OUTLET */}
-      <main className="flex-1">
+      <main className="flex-1 w-full max-w-full overflow-x-hidden">
         <Outlet context={contextValue} />
       </main>
 

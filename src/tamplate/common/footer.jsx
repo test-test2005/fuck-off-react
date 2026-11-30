@@ -140,18 +140,18 @@ export default function Footer({
             </div>
 
             {/* Newsletter Subscription */}
-            <form onSubmit={handleSubscribe} className="pt-2 space-y-1.5">
+            <form onSubmit={handleSubscribe} className="pt-2 space-y-1.5 w-full">
               <div className="text-[11px] font-bold text-neutral-content/70">Subscribe for Updates:</div>
-              <div className="join w-full">
+              <div className="join w-full max-w-full">
                 <input
                   type="email"
                   value={newsEmail}
                   onChange={(e) => setNewsEmail(e.target.value)}
                   placeholder="Enter email..."
                   required
-                  className="input input-xs join-item bg-base-100 text-base-content w-full focus:outline-hidden"
+                  className="input input-xs join-item bg-base-100 text-base-content w-full min-w-0 focus:outline-hidden"
                 />
-                <button type="submit" className="btn btn-xs btn-primary join-item">
+                <button type="submit" className="btn btn-xs btn-primary join-item shrink-0" aria-label="Subscribe">
                   <LuSend />
                 </button>
               </div>
@@ -166,11 +166,11 @@ export default function Footer({
         </div>
 
         {/* Bottom Bar */}
-        <div className="border-t border-neutral-focus pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-content/60">
+        <div className="border-t border-neutral-focus pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-content/60 text-center sm:text-left">
           <div>
             (c) {new Date().getFullYear()} {brand}. All rights reserved. Level 3 Web Architecture.
           </div>
-          <div className="flex items-center gap-4 text-[11px]">
+          <div className="flex items-center justify-center sm:justify-end gap-4 text-[11px] flex-wrap">
             <Link to="/about" className="hover:text-white transition-colors">Privacy Policy</Link>
             <Link to="/contact" className="hover:text-white transition-colors">Terms of Service</Link>
             <Link to="/contact" className="hover:text-white transition-colors">Help Desk</Link>

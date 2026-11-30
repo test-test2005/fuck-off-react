@@ -59,7 +59,7 @@ export default function WishlistPage(props) {
               Manage your saved devices and products. Add them to cart or buy now directly.
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <Link to="/products" className="btn btn-outline btn-sm rounded-xl gap-1">
               <LuShoppingBag />
               <span>Browse Catalog</span>
@@ -77,7 +77,7 @@ export default function WishlistPage(props) {
         </div>
 
         {wishlist.length === 0 ? (
-          <div className="card bg-base-100 border border-base-300 rounded-3xl p-12 text-center space-y-4 shadow-xs">
+          <div className="card bg-base-100 border border-base-300 rounded-3xl p-8 sm:p-12 text-center space-y-4 shadow-xs">
             <div className="w-16 h-16 rounded-full bg-secondary/10 text-secondary flex items-center justify-center mx-auto text-2xl">
               <LuHeart />
             </div>
@@ -93,74 +93,127 @@ export default function WishlistPage(props) {
             </div>
           </div>
         ) : (
-          <div className="bg-base-100 border border-base-300 rounded-3xl p-6 shadow-sm overflow-x-auto space-y-4">
-            <table className="table w-full text-xs">
-              <thead>
-                <tr className="border-b border-base-300 text-base-content/60">
-                  <th>Product</th>
-                  <th>Unit Price</th>
-                  <th>Availability</th>
-                  <th className="text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {wishlist.map((item, idx) => (
-                  <tr key={idx} className="border-b border-base-300/40 hover:bg-base-200/30">
-                    <td>
-                      <div className="flex items-center gap-3">
-                        <img
-                          src={item.image}
-                          alt={item.title}
-                          className="w-14 h-14 rounded-xl object-cover bg-base-200 shrink-0 border border-base-300"
-                        />
-                        <div>
-                          <div className="font-bold text-base-content line-clamp-1">{item.title}</div>
-                          <div className="text-[11px] text-base-content/50 uppercase">{item.category}</div>
+          <div className="bg-base-100 border border-base-300 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
+            
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="table w-full text-xs">
+                <thead>
+                  <tr className="border-b border-base-300 text-base-content/60">
+                    <th>Product</th>
+                    <th>Unit Price</th>
+                    <th>Availability</th>
+                    <th className="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {wishlist.map((item, idx) => (
+                    <tr key={idx} className="border-b border-base-300/40 hover:bg-base-200/30">
+                      <td>
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={item.image}
+                            alt={item.title}
+                            className="w-14 h-14 rounded-xl object-cover bg-base-200 shrink-0 border border-base-300"
+                          />
+                          <div>
+                            <div className="font-bold text-base-content line-clamp-1">{item.title}</div>
+                            <div className="text-[11px] text-base-content/50 uppercase">{item.category}</div>
+                          </div>
                         </div>
-                      </div>
-                    </td>
-                    <td className="font-mono font-bold text-base text-base-content">
-                      ${item.price}
-                    </td>
-                    <td>
-                      <span className="badge badge-success badge-sm font-bold text-white text-[10px]">
-                        In Stock
-                      </span>
-                    </td>
-                    <td className="text-right">
-                      <div className="flex items-center justify-end gap-2">
+                      </td>
+                      <td className="font-mono font-bold text-base text-base-content">
+                        ${item.price}
+                      </td>
+                      <td>
+                        <span className="badge badge-success badge-sm font-bold text-white text-[10px]">
+                          In Stock
+                        </span>
+                      </td>
+                      <td className="text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            onClick={() => onAddToCart && onAddToCart(item)}
+                            className="btn btn-primary btn-xs font-bold gap-1 shadow-xs"
+                            title="Add to Cart"
+                          >
+                            <LuShoppingCart className="text-xs" />
+                            <span>Add to Cart</span>
+                          </button>
+
+                          <button
+                            onClick={() => onBuyNow && onBuyNow(item)}
+                            className="btn btn-secondary btn-xs font-bold gap-1 shadow-xs"
+                            title="Buy Now"
+                          >
+                            <LuZap className="text-xs" />
+                            <span>Buy Now</span>
+                          </button>
+
+                          <button
+                            onClick={() => onRemoveFromWishlist && onRemoveFromWishlist(item.id)}
+                            className="btn btn-ghost btn-xs text-error hover:bg-error/10"
+                            title="Remove from Wishlist"
+                            aria-label="Remove from Wishlist"
+                          >
+                            <LuTrash2 />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile Card-Based List */}
+            <div className="md:hidden divide-y divide-base-300/60">
+              {wishlist.map((item, idx) => (
+                <div key={idx} className="py-3.5 flex items-start gap-3">
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    className="w-16 h-16 rounded-xl object-cover bg-base-200 shrink-0 border border-base-300"
+                  />
+                  <div className="flex-1 min-w-0 space-y-1.5">
+                    <div className="flex items-start justify-between gap-1">
+                      <div className="font-bold text-xs text-base-content truncate">{item.title}</div>
+                      <button
+                        onClick={() => onRemoveFromWishlist && onRemoveFromWishlist(item.id)}
+                        className="text-error hover:opacity-75 p-1 shrink-0"
+                        title="Remove from Wishlist"
+                        aria-label="Remove from Wishlist"
+                      >
+                        <LuTrash2 className="text-xs" />
+                      </button>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] text-base-content/50 uppercase font-semibold">{item.category}</span>
+                      <span className="badge badge-success badge-xs font-bold text-white text-[9px]">In Stock</span>
+                    </div>
+                    <div className="flex items-center justify-between pt-1">
+                      <span className="font-mono font-bold text-primary text-sm">${item.price}</span>
+                      <div className="flex items-center gap-1.5">
                         <button
                           onClick={() => onAddToCart && onAddToCart(item)}
-                          className="btn btn-primary btn-xs font-bold gap-1 shadow-xs"
-                          title="Add to Cart"
+                          className="btn btn-primary btn-xs font-bold gap-1"
                         >
                           <LuShoppingCart className="text-xs" />
-                          <span>Add to Cart</span>
+                          <span>Cart</span>
                         </button>
-
                         <button
                           onClick={() => onBuyNow && onBuyNow(item)}
-                          className="btn btn-secondary btn-xs font-bold gap-1 shadow-xs"
-                          title="Buy Now"
+                          className="btn btn-secondary btn-xs font-bold gap-1"
                         >
                           <LuZap className="text-xs" />
-                          <span>Buy Now</span>
-                        </button>
-
-                        <button
-                          onClick={() => onRemoveFromWishlist && onRemoveFromWishlist(item.id)}
-                          className="btn btn-ghost btn-xs text-error hover:bg-error/10"
-                          title="Remove from Wishlist"
-                          aria-label="Remove from Wishlist"
-                        >
-                          <LuTrash2 />
+                          <span>Buy</span>
                         </button>
                       </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
 
             <div className="flex justify-between items-center text-xs text-base-content/60 pt-3 border-t border-base-200">
               <span>Saved Items: <strong className="text-base-content">{wishlist.length}</strong></span>

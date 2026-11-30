@@ -154,9 +154,9 @@ function ComponentPreviewBlock({
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Viewport Width Controls */}
+            {/* Viewport Width Controls (hidden on actual mobile screens) */}
             {tab === 'preview' && (
-              <div className="join border border-base-300 rounded-xl bg-base-100 p-0.5">
+              <div className="hidden sm:inline-flex join border border-base-300 rounded-xl bg-base-100 p-0.5">
                 <button
                   onClick={() => setViewport('desktop')}
                   className={`btn btn-xs join-item ${viewport === 'desktop' ? 'btn-primary' : 'btn-ghost'}`}
@@ -435,6 +435,14 @@ export default function DaisyComponentHub() {
       {/* BODY: SIDEBAR + MAIN SHOWCASE (like daisyui.com/components/) */}
       <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-6 flex gap-8 relative">
         
+        {/* Mobile Sidebar Backdrop */}
+        {sidebarOpen && (
+          <div
+            className="fixed inset-0 bg-black/50 backdrop-blur-xs z-40 lg:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+
         {/* Left Sidebar */}
         <aside
           className={`w-72 shrink-0 space-y-6 lg:block ${
@@ -444,11 +452,23 @@ export default function DaisyComponentHub() {
           }`}
         >
           {sidebarOpen && (
-            <div className="flex items-center justify-between pb-3 border-b border-base-300 lg:hidden">
-              <span className="font-black text-sm">daisyUI Components</span>
-              <button onClick={() => setSidebarOpen(false)} className="btn btn-ghost btn-circle btn-sm">
-                <LuX />
-              </button>
+            <div className="space-y-3 pb-3 border-b border-base-300 lg:hidden">
+              <div className="flex items-center justify-between">
+                <span className="font-black text-sm">daisyUI Components</span>
+                <button onClick={() => setSidebarOpen(false)} className="btn btn-ghost btn-circle btn-sm">
+                  <LuX />
+                </button>
+              </div>
+              <div className="relative w-full">
+                <LuSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-base-content/40 text-xs" />
+                <input
+                  type="text"
+                  placeholder="Search components..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="input input-xs bg-base-200 border-base-300 rounded-lg pl-8 w-full text-xs"
+                />
+              </div>
             </div>
           )}
 

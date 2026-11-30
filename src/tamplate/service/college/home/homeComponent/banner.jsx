@@ -17,7 +17,7 @@ export default function CollegeBanner({ onApply, slides }) {
           <LuAward className="text-xs" />
           {firstSlide.tag || "GLOBAL ACADEMIC EXCELLENCE"}
         </span>
-        <h1 className="text-3xl sm:text-5xl font-black text-base-content leading-tight">
+        <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-base-content leading-tight">
           {firstSlide.title}
         </h1>
         <p className="text-xs sm:text-sm text-base-content/80 max-w-xl mx-auto leading-relaxed">

@@ -16,7 +16,7 @@ export default function ITFirmBanner({ onQuoteClick, slides }) {
         <div className="badge badge-primary font-bold text-xs gap-1 mx-auto">
           <LuShieldCheck /> {firstSlide.tag || "ENTERPRISE CLOUD ARCHITECTURE"}
         </div>
-        <h1 className="text-3xl sm:text-5xl font-black text-white leading-tight">
+        <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-white leading-tight">
           {firstSlide.title}
         </h1>
         <p className="text-xs sm:text-sm text-neutral-content/80 max-w-2xl mx-auto leading-relaxed">

@@ -82,73 +82,128 @@ export default function CartPage(props) {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             
-            {/* Cart Table (8 cols) */}
-            <div className="lg:col-span-8 bg-base-100 border border-base-300 rounded-3xl p-6 shadow-sm overflow-x-auto space-y-4">
-              <table className="table w-full text-xs">
-                <thead>
-                  <tr className="border-b border-base-300 text-base-content/60">
-                    <th>Product</th>
-                    <th>Price</th>
-                    <th>Quantity</th>
-                    <th>Total</th>
-                    <th className="text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {cart.map((item, idx) => (
-                    <tr key={idx} className="border-b border-base-300/40 hover:bg-base-200/30">
-                      <td>
-                        <div className="flex items-center gap-3">
-                          <img
-                            src={item.image}
-                            alt={item.title}
-                            className="w-14 h-14 rounded-xl object-cover bg-base-200 shrink-0 border border-base-300"
-                          />
-                          <div>
-                            <div className="font-bold text-base-content line-clamp-1">{item.title}</div>
-                            <div className="text-[11px] text-base-content/50 uppercase">{item.category}</div>
+            {/* Cart Items (8 cols) */}
+            <div className="lg:col-span-8 bg-base-100 border border-base-300 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
+              
+              {/* Desktop Table View */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="table w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-base-300 text-base-content/60">
+                      <th>Product</th>
+                      <th>Price</th>
+                      <th>Quantity</th>
+                      <th>Total</th>
+                      <th className="text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {cart.map((item, idx) => (
+                      <tr key={idx} className="border-b border-base-300/40 hover:bg-base-200/30">
+                        <td>
+                          <div className="flex items-center gap-3">
+                            <img
+                              src={item.image}
+                              alt={item.title}
+                              className="w-14 h-14 rounded-xl object-cover bg-base-200 shrink-0 border border-base-300"
+                            />
+                            <div>
+                              <div className="font-bold text-base-content line-clamp-1">{item.title}</div>
+                              <div className="text-[11px] text-base-content/50 uppercase">{item.category}</div>
+                            </div>
                           </div>
-                        </div>
-                      </td>
-                      <td className="font-mono font-semibold">${item.price}</td>
-                      <td>
-                        <div className="flex items-center gap-2">
+                        </td>
+                        <td className="font-mono font-semibold">${item.price}</td>
+                        <td>
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => onUpdateCartQty && onUpdateCartQty(item.id, (item.quantity || 1) - 1)}
+                              className="btn btn-xs btn-circle btn-ghost bg-base-200 hover:bg-base-300"
+                              aria-label="Decrease quantity"
+                            >
+                              -
+                            </button>
+                            <span className="font-bold font-mono px-1 text-xs">
+                              {item.quantity || 1}
+                            </span>
+                            <button
+                              onClick={() => onUpdateCartQty && onUpdateCartQty(item.id, (item.quantity || 1) + 1)}
+                              className="btn btn-xs btn-circle btn-ghost bg-base-200 hover:bg-base-300"
+                              aria-label="Increase quantity"
+                            >
+                              +
+                            </button>
+                          </div>
+                        </td>
+                        <td className="font-mono font-bold text-primary">
+                          ${(Number(item.price) || 0) * (item.quantity || 1)}
+                        </td>
+                        <td className="text-right">
+                          <button
+                            onClick={() => onRemoveFromCart && onRemoveFromCart(item.id)}
+                            className="btn btn-ghost btn-xs text-error hover:bg-error/10"
+                            title="Remove item"
+                            aria-label="Remove item"
+                          >
+                            <LuTrash2 />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Card-Based List */}
+              <div className="md:hidden divide-y divide-base-300/60">
+                {cart.map((item, idx) => (
+                  <div key={idx} className="py-3 flex items-start gap-3">
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      className="w-16 h-16 rounded-xl object-cover bg-base-200 shrink-0 border border-base-300"
+                    />
+                    <div className="flex-1 min-w-0 space-y-1">
+                      <div className="flex items-start justify-between gap-1">
+                        <div className="font-bold text-xs text-base-content truncate">{item.title}</div>
+                        <button
+                          onClick={() => onRemoveFromCart && onRemoveFromCart(item.id)}
+                          className="text-error hover:opacity-75 p-1 shrink-0"
+                          title="Remove item"
+                          aria-label="Remove item"
+                        >
+                          <LuTrash2 className="text-xs" />
+                        </button>
+                      </div>
+                      <div className="text-[10px] text-base-content/50 uppercase font-semibold">{item.category}</div>
+                      <div className="flex items-center justify-between pt-1">
+                        <div className="flex items-center gap-1.5 border border-base-300 rounded-lg p-0.5 bg-base-200/50">
                           <button
                             onClick={() => onUpdateCartQty && onUpdateCartQty(item.id, (item.quantity || 1) - 1)}
-                            className="btn btn-xs btn-circle btn-ghost bg-base-200 hover:bg-base-300"
+                            className="w-5 h-5 rounded flex items-center justify-center font-bold text-xs hover:bg-base-300"
                             aria-label="Decrease quantity"
                           >
                             -
                           </button>
-                          <span className="font-bold font-mono px-1 text-xs">
+                          <span className="font-bold font-mono px-1.5 text-xs">
                             {item.quantity || 1}
                           </span>
                           <button
                             onClick={() => onUpdateCartQty && onUpdateCartQty(item.id, (item.quantity || 1) + 1)}
-                            className="btn btn-xs btn-circle btn-ghost bg-base-200 hover:bg-base-300"
+                            className="w-5 h-5 rounded flex items-center justify-center font-bold text-xs hover:bg-base-300"
                             aria-label="Increase quantity"
                           >
                             +
                           </button>
                         </div>
-                      </td>
-                      <td className="font-mono font-bold text-primary">
-                        ${(Number(item.price) || 0) * (item.quantity || 1)}
-                      </td>
-                      <td className="text-right">
-                        <button
-                          onClick={() => onRemoveFromCart && onRemoveFromCart(item.id)}
-                          className="btn btn-ghost btn-xs text-error hover:bg-error/10"
-                          title="Remove item"
-                          aria-label="Remove item"
-                        >
-                          <LuTrash2 />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                        <span className="font-mono font-bold text-primary text-xs">
+                          ${(Number(item.price) || 0) * (item.quantity || 1)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
 
               <div className="flex justify-between items-center text-xs text-base-content/60 pt-2 border-t border-base-200">
                 <span>Items in Cart: <strong className="text-base-content">{cart.reduce((s, i) => s + (i.quantity || 1), 0)}</strong></span>

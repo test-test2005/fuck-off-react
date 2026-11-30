@@ -31,7 +31,7 @@ export default function PopupModal({
       onClick={onClose}
     >
       <div 
-        className="bg-base-100 rounded-3xl border border-base-300 shadow-2xl max-w-md w-full p-6 space-y-4 relative"
+        className="bg-base-100 rounded-3xl border border-base-300 shadow-2xl max-w-md w-full p-5 sm:p-6 space-y-4 relative max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <button

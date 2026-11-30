@@ -61,7 +61,7 @@ export default function SchoolBanner({ slides: propSlides, onApplyClick, onExplo
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-base-content leading-tight tracking-tight">
+          <h1 className="text-xl sm:text-4xl lg:text-5xl font-black text-base-content leading-tight tracking-tight">
             {active.title}
           </h1>
 
@@ -88,10 +88,10 @@ export default function SchoolBanner({ slides: propSlides, onApplyClick, onExplo
         </div>
       </div>
 
-      <button onClick={prev} className="absolute left-4 top-1/2 -translate-y-1/2 z-30 btn btn-circle btn-sm btn-ghost bg-base-100/50" aria-label="Previous slide">
+      <button onClick={prev} className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-30 btn btn-circle btn-sm btn-ghost bg-base-100/50" aria-label="Previous slide">
         <LuChevronLeft className="text-lg" />
       </button>
-      <button onClick={next} className="absolute right-4 top-1/2 -translate-y-1/2 z-30 btn btn-circle btn-sm btn-ghost bg-base-100/50" aria-label="Next slide">
+      <button onClick={next} className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-30 btn btn-circle btn-sm btn-ghost bg-base-100/50" aria-label="Next slide">
         <LuChevronRight className="text-lg" />
       </button>
     </div>

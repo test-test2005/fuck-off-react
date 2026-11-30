@@ -121,14 +121,14 @@ export default function Nav({
           {/* Brand Logo & Title */}
           <Link 
             to="/"
-            className="flex items-center gap-2.5 font-black text-lg sm:text-2xl tracking-tight text-base-content hover:opacity-90 transition-opacity shrink-0"
+            className="flex items-center gap-2 sm:gap-2.5 font-black text-base sm:text-xl lg:text-2xl tracking-tight text-base-content hover:opacity-90 transition-opacity min-w-0"
           >
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-primary text-primary-content flex items-center justify-center font-black shadow-md shadow-primary/30">
-              <LuSparkles className="text-lg" />
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-primary text-primary-content flex items-center justify-center font-black shadow-md shadow-primary/30 shrink-0">
+              <LuSparkles className="text-base sm:text-lg" />
             </div>
-            <div className="flex flex-col">
-              <span className="leading-tight font-black">{brand}</span>
-              <span className="text-[10px] font-bold tracking-widest text-primary uppercase">
+            <div className="flex flex-col min-w-0">
+              <span className="leading-tight font-black truncate">{brand}</span>
+              <span className="text-[9px] sm:text-[10px] font-bold tracking-widest text-primary uppercase truncate">
                 {activeDomain.toUpperCase()} PORTAL
               </span>
             </div>
@@ -216,33 +216,39 @@ export default function Nav({
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile Drawer Menu & Backdrop */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-base-300 bg-base-100 px-4 py-4 space-y-4 shadow-xl">
-          <div className="text-[11px] font-black uppercase text-base-content/50 px-2 tracking-wider">
-            {activeDomain.toUpperCase()} Navigation
+        <>
+          <div
+            className="fixed inset-0 top-16 sm:top-20 bg-black/40 backdrop-blur-xs z-30 lg:hidden"
+            onClick={() => setMobileOpen(false)}
+          />
+          <div className="lg:hidden border-t border-base-300 bg-base-100 px-4 py-4 space-y-4 shadow-xl relative z-40 animate-fade-in">
+            <div className="text-[11px] font-black uppercase text-base-content/50 px-2 tracking-wider">
+              {activeDomain.toUpperCase()} Navigation
+            </div>
+            <div className="flex flex-col gap-1">
+              {navLinks.map((link) => {
+                const active = isLinkActive(link);
+                return (
+                  <Link
+                    key={link.to}
+                    to={link.to}
+                    onClick={() => setMobileOpen(false)}
+                    className={`px-3 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between ${
+                      active
+                        ? "bg-primary text-primary-content shadow-xs"
+                        : "text-base-content/80 hover:bg-base-200"
+                    }`}
+                  >
+                    <span>{link.label}</span>
+                    {active && <span className="badge badge-xs badge-neutral">ACTIVE</span>}
+                  </Link>
+                );
+              })}
+            </div>
           </div>
-          <div className="flex flex-col gap-1">
-            {navLinks.map((link) => {
-              const active = isLinkActive(link);
-              return (
-                <Link
-                  key={link.to}
-                  to={link.to}
-                  onClick={() => setMobileOpen(false)}
-                  className={`px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-between ${
-                    active
-                      ? "bg-primary text-primary-content"
-                      : "text-base-content/80 hover:bg-base-200"
-                  }`}
-                >
-                  <span>{link.label}</span>
-                  {active && <span className="badge badge-xs badge-neutral">ACTIVE</span>}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
+        </>
       )}
     </header>
   );

@@ -125,7 +125,7 @@ export default function WebsitesCatalogPage() {
         <span className="badge badge-primary font-bold text-xs tracking-wider">
           MODULAR WEBSITE TEMPLATES & COMPONENT LIBRARIES
         </span>
-        <h1 className="text-3xl sm:text-5xl font-black text-base-content tracking-tight">
+        <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-base-content tracking-tight">
           One Folder. All Components. Ready to Copy.
         </h1>
         <p className="text-xs sm:text-sm text-base-content/75 leading-relaxed">
