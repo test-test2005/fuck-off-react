@@ -1,5 +1,5 @@
 import React from 'react';
-import { createHashRouter, useOutletContext, useParams } from 'react-router-dom';
+import { createHashRouter, useOutletContext, useParams, useRouteError, Link } from 'react-router-dom';
 import App from './App.jsx';
 
 // Pages: E-Commerce Tech
@@ -114,13 +114,110 @@ function UniversalDetailPage() {
   return <TechDetailPage />;
 }
 
+/**
+ * ==============================================================================
+ * ROUTER MENU: SET ROOT TEMPLATE OR COMPONENT
+ * ==============================================================================
+ * Change `ACTIVE_TEMPLATE` below to set that component or a main web template:
+ * 
+ * MAIN WEBSITES (Rendered with Header, Navbar & Footer):
+ *   - <TechHomePage />       // Tech & Electronics Store
+ *   - <FoodHomePage />       // Gourmet Food Restaurant
+ *   - <FashionHomePage />    // Vogue Fashion Boutique
+ *   - <SchoolHomePage />     // Cambridge School & STEM
+ *   - <CollegeHomePage />    // Metropolitan University College
+ *   - <ItFirmHomePage />     // Enterprise IT & Cloud Firm
+ *   - <HospitalHomePage />   // Apollo Medical Clinic & Hospital
+ *   - <DynamicRootHome />    // Dynamic Multi-Domain Web
+ * 
+ * COMPONENT HUBS (Rendered standalone without web navbar/footer):
+ *   - <DaisyComponentHub />  // daisyUI Component Showcase & Catalog
+ *   - <WebsitesCatalogPage />// Modular Templates Showcase
+ * ==============================================================================
+ */
+export const ACTIVE_TEMPLATE = <DaisyComponentHub />;
+// export const ACTIVE_TEMPLATE = <TechHomePage />;
+// export const ACTIVE_TEMPLATE = <FoodHomePage />;
+// export const ACTIVE_TEMPLATE = <FashionHomePage />;
+// export const ACTIVE_TEMPLATE = <SchoolHomePage />;
+// export const ACTIVE_TEMPLATE = <CollegeHomePage />;
+// export const ACTIVE_TEMPLATE = <ItFirmHomePage />;
+// export const ACTIVE_TEMPLATE = <HospitalHomePage />;
+// export const ACTIVE_TEMPLATE = <DynamicRootHome />;
+
+/**
+ * Resolves metadata (isComponentHub, domain) for the active root component
+ */
+export function getTemplateMeta(comp) {
+  const target = React.isValidElement(comp) ? comp.type : comp;
+  const name = target?.displayName || target?.name || '';
+
+  const isComponentHub = 
+    target === DaisyComponentHub || name === 'DaisyComponentHub' ||
+    target === WebsitesCatalogPage || name === 'WebsitesCatalogPage';
+
+  let domain = 'tech';
+  if (target === FoodHomePage || name === 'FoodHomePage') domain = 'food';
+  else if (target === FashionHomePage || name === 'FashionHomePage') domain = 'fashion';
+  else if (target === SchoolHomePage || name === 'SchoolHomePage') domain = 'school';
+  else if (target === CollegeHomePage || name === 'CollegeHomePage') domain = 'collage';
+  else if (target === ItFirmHomePage || name === 'ItFirmHomePage') domain = 'itfirm';
+  else if (target === HospitalHomePage || name === 'HospitalHomePage') domain = 'hospital';
+  else if (target === TechHomePage || name === 'TechHomePage') domain = 'tech';
+
+  return { isComponentHub, domain };
+}
+
+/**
+ * Root component renderer supporting both JSX elements and component functions
+ */
+function ActiveRootView() {
+  if (React.isValidElement(ACTIVE_TEMPLATE)) {
+    return ACTIVE_TEMPLATE;
+  }
+  if (typeof ACTIVE_TEMPLATE === 'function') {
+    const Component = ACTIVE_TEMPLATE;
+    return <Component />;
+  }
+  return <TechHomePage />;
+}
+
+const activeMeta = getTemplateMeta(ACTIVE_TEMPLATE);
+
+function RouteErrorBoundary() {
+  const error = useRouteError();
+  console.error("Router error:", error);
+
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center bg-base-100 text-base-content">
+      <div className="max-w-md p-6 rounded-2xl bg-base-200 border border-base-300 shadow-xl space-y-4">
+        <h2 className="text-2xl font-black text-error">Application Notice</h2>
+        <p className="text-sm opacity-80">
+          {error?.statusText || error?.message || "An unexpected error occurred while loading this route."}
+        </p>
+        <Link to="/" className="btn btn-primary btn-sm rounded-xl font-bold">
+          Back to Home
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 const MainRouter = createHashRouter([
   {
     path: "/",
     element: <App />,
+    errorElement: <RouteErrorBoundary />,
     children: [
-      // 1. Root and Global Utility Paths
-      { path: "/", element: <DaisyComponentHub /> },
+      // 1. Root and Global Utility Paths - Configured by ACTIVE_TEMPLATE above:
+      {
+        path: "/",
+        element: <ActiveRootView />,
+        handle: {
+          isComponentHub: activeMeta.isComponentHub,
+          domain: activeMeta.domain
+        }
+      },
       { path: "/components", element: <DaisyComponentHub /> },
       { path: "/components/:id", element: <DaisyComponentHub /> },
       { path: "/daisyui", element: <DaisyComponentHub /> },

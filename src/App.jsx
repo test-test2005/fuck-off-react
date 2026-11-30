@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Outlet, useLocation, useNavigate, Link } from 'react-router-dom';
-import { LuLayers } from 'react-icons/lu';
+import { Outlet, useLocation, useNavigate, useMatches, Link } from 'react-router-dom';
 import { DOMAINS, getDomainData } from './data/domainData.js';
 import { CartWishlistProvider, useCartWishlist } from './tamplate/common/useCartWishlist.jsx';
 
@@ -16,10 +15,13 @@ import Footer from './tamplate/common/footer.jsx';
 function AppLayout() {
   const location = useLocation();
   const navigate = useNavigate();
+  const matches = useMatches();
+  const currentMatch = matches[matches.length - 1];
   const cartStore = useCartWishlist();
 
-  // Detect active domain based on URL path or return null to retain current
-  const detectDomainFromPath = (path) => {
+  // Detect active domain based on router configuration, URL path, or retained state
+  const detectDomainFromPath = (path, handle) => {
+    if (handle?.domain) return handle.domain;
     if (path.includes('/food')) return 'food';
     if (path.includes('/fashion')) return 'fashion';
     if (path.includes('/school')) return 'school';
@@ -44,42 +46,24 @@ function AppLayout() {
     return null; // Retain current active domain on neutral routes (/cart, /login, /about, /contact, /)
   };
 
-  const [activeDomain, setActiveDomain] = useState(() => detectDomainFromPath(location.pathname) || 'tech');
-  const [theme, setTheme] = useState(() => {
-    try {
-      return localStorage.getItem('app_theme') || 'dark';
-    } catch (e) {
-      return 'dark';
-    }
-  });
+  const [activeDomain, setActiveDomain] = useState(() => 
+    detectDomainFromPath(location.pathname, currentMatch?.handle) || 'tech'
+  );
 
-  // Sync data-theme with document.documentElement and localStorage
+  // Sync domain state if path or router handle changes
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    try {
-      localStorage.setItem('app_theme', theme);
-    } catch (e) {}
-  }, [theme]);
-
-  // Sync domain state if path changes to a specific domain
-  useEffect(() => {
-    const matched = detectDomainFromPath(location.pathname);
+    const matched = detectDomainFromPath(location.pathname, currentMatch?.handle);
     if (matched && matched !== activeDomain) {
       setActiveDomain(matched);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [location.pathname, activeDomain]);
+  }, [location.pathname, currentMatch?.handle, activeDomain]);
 
   const currentData = getDomainData(activeDomain);
   const isEcom = currentData.type === 'ecom';
 
   const handleDomainChange = (newKey) => {
     setActiveDomain(newKey);
-  };
-
-  const handleThemeChange = (newTheme) => {
-    setTheme(newTheme);
-    document.documentElement.setAttribute('data-theme', newTheme);
   };
 
   const handleBuyNow = (item) => {
@@ -108,84 +92,27 @@ function AppLayout() {
     toggleWishlist: cartStore.toggleWishlist,
     removeFromWishlist: cartStore.removeFromWishlist,
     updateCartQty: cartStore.updateCartQty,
-    removeFromCart: cartStore.removeFromCart,
-    theme,
-    onThemeChange: handleThemeChange
+    removeFromCart: cartStore.removeFromCart
   };
 
-  const isComponentHub = location.pathname === '/' || location.pathname.startsWith('/components') || location.pathname.startsWith('/daisyui');
+  // Determine if the current view is a standalone component hub (no website header/footer)
+  // or a full website template.
+  const isComponentHub = 
+    currentMatch?.handle?.isComponentHub !== undefined
+      ? currentMatch.handle.isComponentHub
+      : (location.pathname.startsWith('/components') || location.pathname.startsWith('/daisyui'));
 
   if (isComponentHub) {
     return (
-      <div data-theme={theme} className="min-h-screen bg-base-100 text-base-content font-sans">
+      <div className="min-h-screen bg-base-100 text-base-content font-sans">
         <Outlet context={contextValue} />
       </div>
     );
   }
 
   return (
-    <div data-theme={theme} className="min-h-screen bg-base-100 text-base-content flex flex-col font-sans transition-colors duration-200">
+    <div className="min-h-screen bg-base-100 text-base-content flex flex-col font-sans transition-colors duration-200">
       
-      {/* MASTER QUICK CONTROLLER BAR */}
-      <div className="bg-neutral text-neutral-content py-2 px-4 text-xs border-b border-neutral-focus">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-          
-          <div className="flex items-center gap-3">
-            <Link
-              to="/components"
-              className="btn btn-xs btn-primary font-bold gap-1.5 shadow-xs"
-              title="daisyUI Component & Website Hub"
-            >
-              <LuLayers className="text-xs" />
-              <span>daisyUI Components Hub</span>
-            </Link>
-
-            <div className="hidden sm:flex items-center gap-2">
-              <span className={`badge ${isEcom ? 'badge-secondary' : 'badge-primary'} badge-xs font-bold`}>
-                {isEcom ? 'E-COMMERCE DOMAIN' : 'SERVICE DOMAIN'}
-              </span>
-              <span className="font-bold hidden md:inline">Active:</span>
-              <span className="font-extrabold text-accent">{currentData.title}</span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 ml-auto">
-            <label htmlFor="quick-domain-selector" className="text-[11px] text-neutral-content/70 hidden md:inline">
-              Switch Module:
-            </label>
-            <select
-              id="quick-domain-selector"
-              value={activeDomain}
-              onChange={(e) => {
-                const targetKey = e.target.value;
-                setActiveDomain(targetKey);
-                if (targetKey === 'tech') navigate('/pages/ecom/tech');
-                else if (targetKey === 'food') navigate('/pages/ecom/food');
-                else if (targetKey === 'fashion') navigate('/pages/ecom/fashion');
-                else if (targetKey === 'school') navigate('/pages/service/school');
-                else if (targetKey === 'collage') navigate('/pages/service/collage');
-                else if (targetKey === 'itfirm') navigate('/pages/service/itfirm');
-                else if (targetKey === 'hospital') navigate('/pages/service/hospital');
-              }}
-              className="select select-bordered select-xs bg-base-100 text-base-content font-bold rounded-lg"
-            >
-              <optgroup label="=== E-COMMERCE WEBSITES ===">
-                <option value="tech">Tech & Electronics Store</option>
-                <option value="food">Gourmet Food Restaurant</option>
-                <option value="fashion">Vogue Fashion Boutique</option>
-              </optgroup>
-              <optgroup label="=== SERVICE WEBSITES ===">
-                <option value="school">Cambridge School & STEM</option>
-                <option value="collage">Metropolitan University College</option>
-                <option value="itfirm">Enterprise IT & Cloud Firm</option>
-                <option value="hospital">Apollo Medical Clinic & OPD</option>
-              </optgroup>
-            </select>
-          </div>
-
-        </div>
-      </div>
-
       {/* COMMON HEADER TOP */}
       <HeaderTop
         phone={currentData.phone}
@@ -202,8 +129,6 @@ function AppLayout() {
         activeDomain={activeDomain}
         onDomainChange={handleDomainChange}
         cartCount={cartStore.cartCount}
-        currentTheme={theme}
-        onThemeChange={handleThemeChange}
       />
 
       {/* ACTIVE ROUTE OUTLET */}

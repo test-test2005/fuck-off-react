@@ -10,9 +10,6 @@ import {
   LuSmartphone,
   LuCode,
   LuEye,
-  LuPalette,
-  LuSun,
-  LuMoon,
   LuFolder,
   LuGraduationCap,
   LuLaptop,
@@ -110,15 +107,6 @@ import { FashionApp } from '../eCom/fashion/index.js';
 import { CollegeApp } from '../service/college/index.js';
 import { ITFirmApp } from '../service/itfirm/index.js';
 import { HospitalApp } from '../service/hospital/index.js';
-
-const DAISY_THEMES = [
-  "dark", "light", "cupcake", "bumblebee", "emerald", "corporate",
-  "synthwave", "retro", "cyberpunk", "valentine", "halloween",
-  "garden", "forest", "aqua", "lofi", "pastel", "fantasy",
-  "wireframe", "black", "luxury", "dracula", "cmyk", "autumn",
-  "business", "acid", "lemonade", "night", "coffee", "winter",
-  "dim", "nord", "sunset"
-];
 
 // Reusable Component Preview Block matching daisyui.com/components
 function ComponentPreviewBlock({
@@ -279,15 +267,6 @@ export default function DaisyComponentHub() {
   // Active section in the DaisyUI sidebar
   const [activeSection, setActiveSection] = useState('navbar');
   const [search, setSearch] = useState('');
-  const [localTheme, setLocalTheme] = useState(() => {
-    try {
-      return localStorage.getItem('app_theme') || document.documentElement.getAttribute('data-theme') || 'dark';
-    } catch (e) {
-      return 'dark';
-    }
-  });
-
-  const currentTheme = outlet.theme || localTheme;
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Demo state for interactive Cart, Wishlist, Drawer, Modals
@@ -299,21 +278,6 @@ export default function DaisyComponentHub() {
   const toggleWish = (id) => {
     setWishlistMap((prev) => ({ ...prev, [id]: !prev[id] }));
   };
-
-  const handleThemeSwitch = (th) => {
-    setLocalTheme(th);
-    if (outlet.onThemeChange) {
-      outlet.onThemeChange(th);
-    }
-    document.documentElement.setAttribute('data-theme', th);
-    try {
-      localStorage.setItem('app_theme', th);
-    } catch (e) {}
-  };
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', currentTheme);
-  }, [currentTheme]);
 
   // Realistic sample cart items for interactive demo
   const sampleCart = [
@@ -370,7 +334,7 @@ export default function DaisyComponentHub() {
         { id: 'card', label: 'Card (products, food, docs...)', count: 7 },
         { id: 'hero', label: 'Hero & Banner (e-com, alerts...)', count: 8 },
         { id: 'detail', label: 'Product & Item Detail', count: 2 },
-        { id: 'catalog', label: 'Catalog & Filters (Search, Pills)', count: 1 },
+        { id: 'catalog', label: 'Catalog & Filters (Top & Left)', count: 2 },
         { id: 'image-zoom', label: 'Image Zoom & Lightbox', count: 1 },
         { id: 'stats', label: 'Stats Counter', count: 1 }
       ]
@@ -399,7 +363,7 @@ export default function DaisyComponentHub() {
   }, [search]);
 
   return (
-    <div data-theme={currentTheme} className="min-h-screen flex flex-col bg-base-100 text-base-content font-sans antialiased transition-colors duration-200">
+    <div className="min-h-screen flex flex-col bg-base-100 text-base-content font-sans antialiased transition-colors duration-200">
       
       {/* DAISYUI HEADER (Identical to daisyui.com top bar) */}
       <header className="sticky top-0 z-50 bg-base-100/90 backdrop-blur-md border-b border-base-300">
@@ -455,39 +419,7 @@ export default function DaisyComponentHub() {
             </div>
           </div>
 
-          {/* Simple, Direct, Robust Theme Switcher */}
           <div className="flex items-center gap-2">
-            {/* Quick 1-Click Dark/Light Toggle */}
-            <button
-              onClick={() => handleThemeSwitch(currentTheme === 'dark' ? 'light' : 'dark')}
-              className="btn btn-ghost btn-circle btn-sm border border-base-300 shadow-xs"
-              title={`Switch to ${currentTheme === 'dark' ? 'light' : 'dark'} mode`}
-              aria-label="Toggle theme mode"
-            >
-              {currentTheme === 'dark' ? (
-                <LuSun className="text-sm text-warning" />
-              ) : (
-                <LuMoon className="text-sm text-primary" />
-              )}
-            </button>
-
-            {/* Direct DaisyUI Theme Select */}
-            <div className="flex items-center gap-1.5 bg-base-200/80 border border-base-300 rounded-xl px-2.5 py-1">
-              <LuPalette className="text-primary text-xs shrink-0" />
-              <select
-                value={currentTheme}
-                onChange={(e) => handleThemeSwitch(e.target.value)}
-                className="bg-transparent text-base-content font-bold capitalize text-xs cursor-pointer focus:outline-none"
-                title="Select daisyUI Theme"
-              >
-                {DAISY_THEMES.map((th) => (
-                  <option key={th} value={th} className="bg-base-100 text-base-content capitalize">
-                    {th}
-                  </option>
-                ))}
-              </select>
-            </div>
-
             <button
               onClick={() => navigate('/pages/ecom/tech')}
               className="btn btn-outline btn-sm rounded-xl font-bold text-xs gap-1.5 hidden sm:flex"
@@ -2101,43 +2033,40 @@ export default function DaisyComponentHub() {
               <div className="border-b border-base-300 pb-4 space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="badge badge-primary badge-outline text-xs font-bold uppercase">Commerce</span>
-                  <span className="badge badge-neutral text-xs font-mono font-bold">1 Variant</span>
+                  <span className="badge badge-neutral text-xs font-mono font-bold">2 Variants</span>
                 </div>
                 <h1 className="text-3xl font-black text-base-content tracking-tight">Catalog & Filters</h1>
                 <p className="text-xs sm:text-sm text-base-content/75 leading-relaxed">
-                  Full product catalog page with search input, category filter buttons, price range slider, sort dropdown, and interactive product cards.
+                  Full product catalog page with two layout choices: top horizontal filter bar and sticky left sidebar filters.
                 </p>
               </div>
 
+              {/* 1. Top Filters Catalog */}
               <ComponentPreviewBlock
-                title="Full E-Commerce Products Catalog"
-                subtitle="Complete catalog page with real-time text query filtering, category pill selection, price threshold slider, and ascending/descending sort."
+                title="1. Top Filters Catalog (Horizontal Bar)"
+                subtitle="Complete catalog page with search input, category selection, price threshold slider, and ascending/descending sort placed horizontally at the top."
                 jsxCode={`<div className="max-w-7xl mx-auto p-6 space-y-8">
-  {/* Catalog Header with Search & Filters */}
-  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-base-300 pb-6">
+  {/* Header with Search & Sort */}
+  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-base-300 pb-4">
     <div>
       <h1 className="text-3xl font-black">Products Catalog</h1>
       <p className="text-xs text-base-content/70">Browse verified electronics and hardware</p>
     </div>
-
     <div className="flex items-center gap-3">
-      {/* Search Input */}
       <div className="relative">
-        <LuSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-base-content/50" />
-        <input type="text" placeholder="Search devices..." className="input input-sm pl-9 bg-base-200 rounded-xl text-xs" />
+        <LuSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-base-content/40 text-xs" />
+        <input type="text" placeholder="Search devices..." className="input input-sm pl-8 bg-base-200 rounded-xl text-xs" />
       </div>
-
-      {/* Sort Dropdown */}
       <select className="select select-sm bg-base-200 rounded-xl text-xs font-bold">
-        <option>Sort: Featured</option>
+        <option>Sort: Recommended</option>
         <option>Price: Low to High</option>
         <option>Price: High to Low</option>
       </select>
     </div>
   </div>
 
-  {/* Category Pills & Price Slider */}
-  <div className="flex flex-wrap items-center justify-between gap-4 bg-base-200/40 p-4 rounded-2xl border border-base-300">
+  {/* Top Horizontal Filter Bar */}
+  <div className="bg-base-200/50 p-4 rounded-2xl border border-base-300 flex flex-wrap items-center justify-between gap-4">
     <div className="flex flex-wrap gap-2">
       <button className="btn btn-xs btn-primary">All Products</button>
       <button className="btn btn-xs btn-ghost">Laptops</button>
@@ -2150,21 +2079,158 @@ export default function DaisyComponentHub() {
     </div>
   </div>
 
-  {/* Product Grid */}
+  {/* Products Grid */}
   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
     {/* Product Cards */}
   </div>
 </div>`}
                 htmlCode={`<div class="space-y-6">
-  <div class="flex justify-between items-center">
+  <div class="flex flex-col md:flex-row justify-between items-center gap-4">
     <h1 class="text-3xl font-black">Products Catalog</h1>
-    <input type="text" placeholder="Search..." class="input input-sm" />
+    <input type="text" placeholder="Search..." class="input input-sm bg-base-200" />
   </div>
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+  <div class="flex flex-wrap items-center justify-between gap-4 p-4 bg-base-200/50 rounded-2xl">
+    <div class="flex gap-2">
+      <button class="btn btn-xs btn-primary">All</button>
+      <button class="btn btn-xs btn-ghost">Laptops</button>
+      <button class="btn btn-xs btn-ghost">Audio</button>
+    </div>
+    <input type="range" min="100" max="3000" class="range range-xs range-primary w-32" />
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <!-- Product Cards -->
+  </div>
 </div>`}
               >
                 <div className="w-full bg-base-100 rounded-2xl border border-base-300 p-2 overflow-hidden">
                   <TechProductsPage
+                    layout="top"
+                    hideBreadcrumbs={true}
+                    onAddToCart={(p) => alert(`Added ${p.title} to cart!`)}
+                    onToggleWishlist={(p) => toggleWish(p.id)}
+                    isInWishlist={(id) => Boolean(wishlistMap[id])}
+                  />
+                </div>
+              </ComponentPreviewBlock>
+
+              {/* 2. Left Sidebar Filters Catalog */}
+              <ComponentPreviewBlock
+                title="2. Left Sidebar Filters Catalog (Vertical Filter Panel)"
+                subtitle="Classic e-commerce layout with a dedicated vertical filter sidebar on the left (categories with item count badges, price slider, search keyword) and a responsive product grid on the right."
+                jsxCode={`<div className="max-w-7xl mx-auto p-6 space-y-6">
+  {/* Page Header */}
+  <div className="border-b border-base-300 pb-4">
+    <h1 className="text-3xl font-black">Hardware Catalog</h1>
+    <p className="text-xs text-base-content/70">Filter devices by category, price, and customer reviews</p>
+  </div>
+
+  {/* 2-Column Layout: Left Filters + Right Products Grid */}
+  <div className="flex flex-col lg:flex-row items-start gap-8">
+    {/* Left Filter Sidebar */}
+    <aside className="w-full lg:w-72 shrink-0 bg-base-200/50 border border-base-300 rounded-3xl p-6 space-y-6 sticky top-6">
+      <div className="flex items-center justify-between pb-3 border-b border-base-300">
+        <h3 className="font-black text-sm uppercase tracking-wider">Filters</h3>
+        <button className="text-xs font-bold text-primary hover:underline">Reset</button>
+      </div>
+
+      {/* Search Input */}
+      <div className="space-y-1.5">
+        <label className="text-xs font-bold text-base-content/70">Search Keyword</label>
+        <div className="relative">
+          <LuSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-base-content/40 text-xs" />
+          <input type="text" placeholder="Search devices..." className="input input-sm bg-base-100 border-base-300 rounded-xl pl-8 w-full text-xs" />
+        </div>
+      </div>
+
+      {/* Categories with Counts */}
+      <div className="space-y-2">
+        <label className="text-xs font-bold text-base-content/70">Categories</label>
+        <div className="flex flex-col gap-1">
+          <button className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold bg-primary text-primary-content">
+            <span>All Products</span>
+            <span className="badge badge-xs badge-neutral text-white">6</span>
+          </button>
+          <button className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold hover:bg-base-200">
+            <span>Laptops</span>
+            <span className="badge badge-xs badge-ghost">2</span>
+          </button>
+          <button className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold hover:bg-base-200">
+            <span>Audio & Headphones</span>
+            <span className="badge badge-xs badge-ghost">2</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Price Range Slider */}
+      <div className="space-y-2 pt-2 border-t border-base-300">
+        <div className="flex justify-between items-center text-xs font-bold">
+          <span className="text-base-content/70">Price Limit:</span>
+          <span className="text-primary font-black">$3,000</span>
+        </div>
+        <input type="range" min="100" max="3000" className="range range-xs range-primary" />
+        <div className="flex justify-between text-[10px] text-base-content/50 font-bold">
+          <span>$100</span>
+          <span>$3,000</span>
+        </div>
+      </div>
+    </aside>
+
+    {/* Right Main Content */}
+    <main className="flex-1 w-full space-y-6">
+      {/* Top Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-base-200/40 p-4 rounded-2xl border border-base-300">
+        <span className="text-xs text-base-content/70 font-semibold">Showing <strong>6</strong> items</span>
+        <select className="select select-xs bg-base-100 border-base-300 rounded-xl text-xs font-bold">
+          <option>Sort: Recommended</option>
+          <option>Price: Low to High</option>
+        </select>
+      </div>
+
+      {/* Product Cards Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+        {/* Product Cards */}
+      </div>
+    </main>
+  </div>
+</div>`}
+                htmlCode={`<div class="flex flex-col lg:flex-row items-start gap-8">
+  <!-- Left Filter Sidebar -->
+  <aside class="w-full lg:w-72 bg-base-200/50 p-6 rounded-3xl border border-base-300 space-y-6">
+    <div class="flex justify-between items-center border-b border-base-300 pb-3">
+      <h3 class="font-bold text-sm uppercase">Filters</h3>
+      <button class="text-xs text-primary font-bold">Reset</button>
+    </div>
+    <div>
+      <input type="text" placeholder="Search..." class="input input-sm w-full" />
+    </div>
+    <div class="space-y-2">
+      <h4 class="text-xs font-bold">Categories</h4>
+      <button class="btn btn-xs btn-primary w-full justify-between">All Products <span>6</span></button>
+      <button class="btn btn-xs btn-ghost w-full justify-between">Laptops <span>2</span></button>
+      <button class="btn btn-xs btn-ghost w-full justify-between">Audio <span>2</span></button>
+    </div>
+    <div>
+      <label class="text-xs font-bold block mb-1">Max Price: $3,000</label>
+      <input type="range" min="100" max="3000" class="range range-xs range-primary" />
+    </div>
+  </aside>
+
+  <!-- Right Products Grid -->
+  <main class="flex-1 space-y-4">
+    <div class="flex justify-between items-center p-3 bg-base-200/40 rounded-xl">
+      <span class="text-xs">Showing 6 items</span>
+      <select class="select select-xs"><option>Sort: Recommended</option></select>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+      <!-- Product Cards -->
+    </div>
+  </main>
+</div>`}
+              >
+                <div className="w-full bg-base-100 rounded-2xl border border-base-300 p-2 overflow-hidden">
+                  <TechProductsPage
+                    layout="left"
+                    hideBreadcrumbs={true}
                     onAddToCart={(p) => alert(`Added ${p.title} to cart!`)}
                     onToggleWishlist={(p) => toggleWish(p.id)}
                     isInWishlist={(id) => Boolean(wishlistMap[id])}

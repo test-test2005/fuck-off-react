@@ -5,16 +5,10 @@ import {
   LuX, 
   LuShoppingCart, 
   LuSparkles, 
-  LuSun, 
-  LuChevronDown,
-  LuCpu,
-  LuUtensils,
-  LuShoppingBag,
   LuGraduationCap,
   LuBuilding2,
   LuServer,
-  LuHeartPulse,
-  LuCheck
+  LuHeartPulse
 } from 'react-icons/lu';
 
 /**
@@ -30,28 +24,11 @@ export default function Nav({
   brand = "NEXUS TECH GEAR",
   activeDomain = "tech",
   onDomainChange,
-  cartCount = 0,
-  currentTheme = "dark",
-  onThemeChange
+  cartCount = 0
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-
-  const themes = [
-    "light", "dark", "cupcake", "synthwave", "cyberpunk", 
-    "forest", "luxury", "business", "night", "emerald"
-  ];
-
-  const domainOptions = [
-    { key: "tech", label: "E-Com: Tech & Gadgets", icon: LuCpu, path: "/pages/ecom/tech" },
-    { key: "food", label: "E-Com: Food & Restaurant", icon: LuUtensils, path: "/pages/ecom/food" },
-    { key: "fashion", label: "E-Com: Fashion & Apparel", icon: LuShoppingBag, path: "/pages/ecom/fashion" },
-    { key: "school", label: "Service: Cambridge School", icon: LuGraduationCap, path: "/pages/service/school" },
-    { key: "collage", label: "Service: Metropolitan College", icon: LuBuilding2, path: "/pages/service/collage" },
-    { key: "itfirm", label: "Service: Enterprise IT Firm", icon: LuServer, path: "/pages/service/itfirm" },
-    { key: "hospital", label: "Service: Apollo Hospital Clinic", icon: LuHeartPulse, path: "/pages/service/hospital" }
-  ];
 
   // Dynamic Navigation Tabs for current active domain
   const getDomainTabs = (dom) => {
@@ -136,27 +113,6 @@ export default function Nav({
     return currentPath === link.to || currentPath.startsWith(link.to);
   };
 
-  const handleDomainSelect = (key) => {
-    if (onDomainChange) {
-      onDomainChange(key);
-    }
-    const target = domainOptions.find(d => d.key === key);
-    if (target) {
-      navigate(target.path);
-    }
-    setMobileOpen(false);
-    if (document.activeElement instanceof HTMLElement) {
-      document.activeElement.blur();
-    }
-  };
-
-  const handleThemeSelect = (t) => {
-    if (onThemeChange) onThemeChange(t);
-    if (document.activeElement instanceof HTMLElement) {
-      document.activeElement.blur();
-    }
-  };
-
   return (
     <header className="sticky top-0 z-40 bg-base-100/95 backdrop-blur-md border-b border-base-300 shadow-xs transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
@@ -164,7 +120,7 @@ export default function Nav({
           
           {/* Brand Logo & Title */}
           <Link 
-            to={domainOptions.find(d => d.key === activeDomain)?.path || "/"}
+            to="/"
             className="flex items-center gap-2.5 font-black text-lg sm:text-2xl tracking-tight text-base-content hover:opacity-90 transition-opacity shrink-0"
           >
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-primary text-primary-content flex items-center justify-center font-black shadow-md shadow-primary/30">
@@ -201,78 +157,6 @@ export default function Nav({
           {/* Action Controls */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             
-            {/* Section Switcher Dropdown */}
-            <div className="dropdown dropdown-end">
-              <button
-                tabIndex={0}
-                className="btn btn-sm btn-outline rounded-xl font-bold gap-1 text-xs px-2.5"
-                title="Switch Section Architecture"
-              >
-                <span className="hidden sm:inline text-base-content/70">Section:</span>
-                <span className="text-primary font-black uppercase">{activeDomain}</span>
-                <LuChevronDown className="text-xs" />
-              </button>
-              <ul
-                tabIndex={0}
-                className="dropdown-content menu p-2 shadow-2xl bg-base-100 rounded-2xl w-64 border border-base-300 mt-2 z-50 text-xs font-semibold"
-              >
-                <li className="menu-title text-[10px] font-extrabold uppercase tracking-wider text-base-content/50">
-                  Switch Architecture
-                </li>
-                {domainOptions.map((opt) => {
-                  const Icon = opt.icon;
-                  const isCurrent = activeDomain === opt.key;
-                  return (
-                    <li key={opt.key}>
-                      <button
-                        onClick={() => handleDomainSelect(opt.key)}
-                        className={`flex items-center justify-between rounded-xl py-2 ${
-                          isCurrent ? "bg-primary text-primary-content font-bold" : ""
-                        }`}
-                      >
-                        <span className="flex items-center gap-2">
-                          <Icon className="text-sm" />
-                          <span>{opt.label}</span>
-                        </span>
-                        {isCurrent && <LuCheck className="text-xs" />}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-
-            {/* Theme Switcher Dropdown */}
-            <div className="dropdown dropdown-end">
-              <button 
-                tabIndex={0} 
-                className="btn btn-ghost btn-circle btn-sm" 
-                title="Change Theme"
-                aria-label="Change Theme"
-              >
-                <LuSun className="text-base" />
-              </button>
-              <ul 
-                tabIndex={0} 
-                className="dropdown-content menu p-2 shadow-2xl bg-base-100 rounded-2xl w-36 border border-base-300 mt-2 z-50 text-xs max-h-60 overflow-y-auto"
-              >
-                <li className="menu-title text-[10px] font-bold uppercase text-base-content/50">Theme</li>
-                {themes.map((t) => (
-                  <li key={t}>
-                    <button
-                      onClick={() => handleThemeSelect(t)}
-                      className={`capitalize py-1.5 rounded-lg flex items-center justify-between ${
-                        currentTheme === t ? "active font-bold" : ""
-                      }`}
-                    >
-                      <span>{t}</span>
-                      {currentTheme === t && <LuCheck className="text-xs" />}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
             {/* Context-Aware Primary Action Button */}
             {activeDomain === "tech" || activeDomain === "food" || activeDomain === "fashion" ? (
               <Link
@@ -357,25 +241,6 @@ export default function Nav({
                 </Link>
               );
             })}
-          </div>
-
-          <div className="pt-3 border-t border-base-200">
-            <div className="text-[11px] font-black uppercase text-base-content/50 px-2 tracking-wider mb-2">
-              Switch Architecture Section
-            </div>
-            <div className="grid grid-cols-2 gap-1.5">
-              {domainOptions.map((opt) => (
-                <button
-                  key={opt.key}
-                  onClick={() => handleDomainSelect(opt.key)}
-                  className={`btn btn-xs rounded-lg text-[11px] justify-start ${
-                    activeDomain === opt.key ? "btn-primary font-bold" : "btn-ghost"
-                  }`}
-                >
-                  {opt.label.split(":")[1] || opt.label}
-                </button>
-              ))}
-            </div>
           </div>
         </div>
       )}
