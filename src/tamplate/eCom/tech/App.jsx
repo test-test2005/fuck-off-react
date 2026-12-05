@@ -31,8 +31,8 @@ export default function TechApp() {
     isInWishlist
   } = useCartWishlist();
 
-  const handleBuyNow = (product) => {
-    buyNow(product, () => setCurrentTab('cart'));
+  const handleBuyNow = (product, quantity = 1) => {
+    buyNow(product, () => setCurrentTab('cart'), quantity);
   };
 
   const handleSelectProduct = (product) => {

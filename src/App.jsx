@@ -66,8 +66,8 @@ function AppLayout() {
     setActiveDomain(newKey);
   };
 
-  const handleBuyNow = (item) => {
-    cartStore.buyNow(item, (path) => navigate(path));
+  const handleBuyNow = (item, quantity = 1) => {
+    cartStore.buyNow(item, (path) => navigate(path), quantity);
   };
 
   // Outlet context package for all child routes and components

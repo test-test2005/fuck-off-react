@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useOutletContext, Link } from 'react-router-dom';
 import Breadcrumbs from './breadcrumbs.jsx';
 import PopupModal from './popupModal.jsx';
-import { LuHeart, LuShoppingCart, LuTrash2, LuArrowRight, LuShoppingBag, LuZap } from 'react-icons/lu';
+import { LuHeart, LuShoppingCart, LuTrash2, LuArrowRight, LuShoppingBag, LuZap, LuPlus, LuMinus } from 'react-icons/lu';
 import { useCartWishlist } from './useCartWishlist.jsx';
 
 /**
@@ -26,17 +26,49 @@ export default function WishlistPage(props) {
   const onBuyNow = props?.onBuyNow || outlet.onBuyNow || hookStore.buyNow;
 
   const [modalDetails, setModalDetails] = useState(null);
+  const [quantities, setQuantities] = useState({});
+
+  const getQuantity = (item) => quantities[item.id] || 1;
+  const updateQuantity = (id, quantity) => {
+    setQuantities((prev) => ({ ...prev, [id]: Math.max(1, quantity) }));
+  };
+  const renderQuantityControl = (item) => {
+    const quantity = getQuantity(item);
+    return (
+      <div className="join join-horizontal border border-base-300 rounded-lg bg-base-100">
+        <button
+          type="button"
+          onClick={() => updateQuantity(item.id, quantity - 1)}
+          className="btn btn-ghost btn-xs join-item px-2"
+          aria-label={`Decrease ${item.title || item.name} quantity`}
+        >
+          <LuMinus className="text-[10px]" />
+        </button>
+        <span className="join-item px-2.5 text-xs font-bold flex items-center justify-center">
+          {quantity}
+        </span>
+        <button
+          type="button"
+          onClick={() => updateQuantity(item.id, quantity + 1)}
+          className="btn btn-ghost btn-xs join-item px-2"
+          aria-label={`Increase ${item.title || item.name} quantity`}
+        >
+          <LuPlus className="text-[10px]" />
+        </button>
+      </div>
+    );
+  };
 
   const handleMoveAllToCart = () => {
     if (!wishlist.length) return;
     wishlist.forEach((item) => {
-      if (onAddToCart) onAddToCart(item);
+      if (onAddToCart) onAddToCart(item, getQuantity(item));
     });
     setModalDetails({
       ItemsCount: wishlist.length,
       Action: "All Wishlist Items Moved to Cart",
       Status: "Added Successfully",
-      TotalEstimate: `$${wishlist.reduce((sum, it) => sum + (Number(it.price) || 0), 0).toLocaleString()}`
+      TotalEstimate: `$${wishlist.reduce((sum, item) => sum + (Number(item.price) || 0) * getQuantity(item), 0).toLocaleString()}`
     });
   };
 
@@ -102,6 +134,7 @@ export default function WishlistPage(props) {
                   <tr className="border-b border-base-300 text-base-content/60">
                     <th>Product</th>
                     <th>Unit Price</th>
+                    <th>Quantity</th>
                     <th>Availability</th>
                     <th className="text-right">Actions</th>
                   </tr>
@@ -125,6 +158,7 @@ export default function WishlistPage(props) {
                       <td className="font-mono font-bold text-base text-base-content">
                         ${item.price}
                       </td>
+                      <td>{renderQuantityControl(item)}</td>
                       <td>
                         <span className="badge badge-success badge-sm font-bold text-white text-[10px]">
                           In Stock
@@ -133,7 +167,7 @@ export default function WishlistPage(props) {
                       <td className="text-right">
                         <div className="flex items-center justify-end gap-2">
                           <button
-                            onClick={() => onAddToCart && onAddToCart(item)}
+                            onClick={() => onAddToCart && onAddToCart(item, getQuantity(item))}
                             className="btn btn-primary btn-xs font-bold gap-1 shadow-xs"
                             title="Add to Cart"
                           >
@@ -142,7 +176,7 @@ export default function WishlistPage(props) {
                           </button>
 
                           <button
-                            onClick={() => onBuyNow && onBuyNow(item)}
+                            onClick={() => onBuyNow && onBuyNow(item, getQuantity(item))}
                             className="btn btn-secondary btn-xs font-bold gap-1 shadow-xs"
                             title="Buy Now"
                           >
@@ -193,16 +227,17 @@ export default function WishlistPage(props) {
                     </div>
                     <div className="flex items-center justify-between pt-1">
                       <span className="font-mono font-bold text-primary text-sm">${item.price}</span>
+                      {renderQuantityControl(item)}
                       <div className="flex items-center gap-1.5">
                         <button
-                          onClick={() => onAddToCart && onAddToCart(item)}
+                          onClick={() => onAddToCart && onAddToCart(item, getQuantity(item))}
                           className="btn btn-primary btn-xs font-bold gap-1"
                         >
                           <LuShoppingCart className="text-xs" />
                           <span>Cart</span>
                         </button>
                         <button
-                          onClick={() => onBuyNow && onBuyNow(item)}
+                          onClick={() => onBuyNow && onBuyNow(item, getQuantity(item))}
                           className="btn btn-secondary btn-xs font-bold gap-1"
                         >
                           <LuZap className="text-xs" />

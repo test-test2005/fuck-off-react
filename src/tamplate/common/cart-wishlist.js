@@ -28,26 +28,8 @@
 (function (window, document) {
   'use strict';
 
-  var STORAGE_CART_KEY = 'app_cart';
-  var STORAGE_WISHLIST_KEY = 'app_wishlist';
-
-  function readJSON(key) {
-    try {
-      var item = localStorage.getItem(key);
-      return item ? JSON.parse(item) : [];
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function writeJSON(key, data) {
-    try {
-      localStorage.setItem(key, JSON.stringify(data));
-    } catch (e) {}
-  }
-
-  var cart = readJSON(STORAGE_CART_KEY);
-  var wishlist = readJSON(STORAGE_WISHLIST_KEY);
+  var cart = [];
+  var wishlist = [];
   var listeners = [];
 
   // Show modern notification toast without external styles
@@ -101,8 +83,6 @@
   }
 
   function emitChange() {
-    writeJSON(STORAGE_CART_KEY, cart);
-    writeJSON(STORAGE_WISHLIST_KEY, wishlist);
     updateDOM();
 
     var state = {
@@ -277,18 +257,6 @@
         console.error('Invalid JSON in data-buy-now attribute', err);
       }
       return;
-    }
-  });
-
-  // Cross-tab storage synchronization
-  window.addEventListener('storage', function (e) {
-    if (e.key === STORAGE_CART_KEY) {
-      cart = readJSON(STORAGE_CART_KEY);
-      emitChange();
-    }
-    if (e.key === STORAGE_WISHLIST_KEY) {
-      wishlist = readJSON(STORAGE_WISHLIST_KEY);
-      emitChange();
     }
   });
 

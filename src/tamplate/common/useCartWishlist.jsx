@@ -1,4 +1,6 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
+import { toast as notifyToast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 /**
  * Universal Cart and Wishlist Context & Standalone Hook
@@ -7,80 +9,27 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
  * 1. As a React Context Provider: Wrap your App with <CartWishlistProvider>
  *    and call useCartWishlist() in any child component.
  * 2. Standalone Hook: Call useCartWishlist() directly anywhere even without
- *    a provider; it will sync directly with localStorage and storage events.
+ *    a provider; it keeps cart and wishlist state in memory.
  */
-
-const STORAGE_KEY_CART = 'app_cart';
-const STORAGE_KEY_WISHLIST = 'app_wishlist';
-
-// Helper to safely read from localStorage
-const loadStorage = (key, fallback = []) => {
-  if (typeof window === 'undefined') return fallback;
-  try {
-    const data = localStorage.getItem(key);
-    return data ? JSON.parse(data) : fallback;
-  } catch (err) {
-    console.warn(`Failed to read ${key} from localStorage:`, err);
-    return fallback;
-  }
-};
-
-// Helper to safely write to localStorage
-const saveStorage = (key, data) => {
-  if (typeof window === 'undefined') return;
-  try {
-    localStorage.setItem(key, JSON.stringify(data));
-  } catch (err) {
-    console.warn(`Failed to save ${key} to localStorage:`, err);
-  }
-};
 
 export const CartWishlistContext = createContext(null);
 
 export function CartWishlistProvider({ children, initialCart, initialWishlist }) {
-  const [cart, setCart] = useState(() => initialCart || loadStorage(STORAGE_KEY_CART, []));
-  const [wishlist, setWishlist] = useState(() => initialWishlist || loadStorage(STORAGE_KEY_WISHLIST, []));
-  const [toast, setToast] = useState(null);
-
-  // Sync cart to localStorage whenever it changes
-  useEffect(() => {
-    saveStorage(STORAGE_KEY_CART, cart);
-  }, [cart]);
-
-  // Sync wishlist to localStorage whenever it changes
-  useEffect(() => {
-    saveStorage(STORAGE_KEY_WISHLIST, wishlist);
-  }, [wishlist]);
-
-  // Cross-tab synchronization via window storage event
-  useEffect(() => {
-    const handleStorageChange = (e) => {
-      if (e.key === STORAGE_KEY_CART) {
-        try {
-          setCart(e.newValue ? JSON.parse(e.newValue) : []);
-        } catch (err) {}
-      }
-      if (e.key === STORAGE_KEY_WISHLIST) {
-        try {
-          setWishlist(e.newValue ? JSON.parse(e.newValue) : []);
-        } catch (err) {}
-      }
-    };
-    window.addEventListener('storage', handleStorageChange);
-    return () => window.removeEventListener('storage', handleStorageChange);
-  }, []);
+  const [cart, setCart] = useState(() => initialCart ?? []);
+  const [wishlist, setWishlist] = useState(() => initialWishlist ?? []);
 
   const showToast = useCallback((message, type = 'info') => {
-    setToast({ message, type });
-    const timer = setTimeout(() => {
-      setToast(null);
-    }, 2600);
-    return () => clearTimeout(timer);
+    const options = { position: 'bottom-right', autoClose: 2600 };
+    if (type === 'success') {
+      notifyToast.success(message, options);
+    } else if (type === 'error') {
+      notifyToast.error(message, options);
+    } else {
+      notifyToast.info(message, options);
+    }
   }, []);
 
-  const closeToast = useCallback(() => {
-    setToast(null);
-  }, []);
+  const closeToast = useCallback(() => notifyToast.dismiss(), []);
 
   // Cart operations
   const addToCart = useCallback((item, quantity = 1, notify = true) => {
@@ -118,14 +67,12 @@ export function CartWishlistProvider({ children, initialCart, initialWishlist })
   }, []);
 
   const removeFromCart = useCallback((id, notify = true) => {
-    setCart((prev) => {
-      const target = prev.find((i) => i.id === id);
-      if (notify && target) {
-        showToast(`Removed from cart: ${target.title || target.name || 'Item'}`, 'info');
-      }
-      return prev.filter((i) => i.id !== id);
-    });
-  }, [showToast]);
+    const target = cart.find((item) => item.id === id);
+    if (notify && target) {
+      showToast(`Removed from cart: ${target.title || target.name || 'Item'}`, 'info');
+    }
+    setCart((prev) => prev.filter((item) => item.id !== id));
+  }, [cart, showToast]);
 
   const clearCart = useCallback((notify = false) => {
     setCart([]);
@@ -134,9 +81,13 @@ export function CartWishlistProvider({ children, initialCart, initialWishlist })
     }
   }, [showToast]);
 
-  const buyNow = useCallback((item, onNavigate) => {
+  const buyNow = useCallback((item, onNavigate, quantity = 1) => {
     if (!item) return;
-    addToCart(item, 1, false);
+    if (typeof onNavigate === 'number') {
+      quantity = onNavigate;
+      onNavigate = undefined;
+    }
+    addToCart(item, quantity, false);
     showToast(`Proceeding to checkout: ${item.title || item.name || 'Item'}`, 'success');
     if (typeof onNavigate === 'function') {
       onNavigate('/cart');
@@ -150,42 +101,39 @@ export function CartWishlistProvider({ children, initialCart, initialWishlist })
 
   const addToWishlist = useCallback((item, notify = true) => {
     if (!item) return;
+    const exists = wishlist.some((savedItem) => savedItem.id === item.id);
+    if (!exists && notify) {
+      showToast(`Saved to wishlist: ${item.title || item.name || 'Item'}`, 'success');
+    }
     setWishlist((prev) => {
       if (prev.some((i) => i.id === item.id)) return prev;
       return [...prev, item];
     });
-    if (notify) {
-      showToast(`Saved to wishlist: ${item.title || item.name || 'Item'}`, 'success');
-    }
-  }, [showToast]);
+  }, [wishlist, showToast]);
 
   const removeFromWishlist = useCallback((id, notify = true) => {
-    setWishlist((prev) => {
-      const target = prev.find((i) => i.id === id);
-      if (notify && target) {
-        showToast(`Removed from wishlist: ${target.title || target.name || 'Item'}`, 'info');
-      }
-      return prev.filter((i) => i.id !== id);
-    });
-  }, [showToast]);
+    const target = wishlist.find((item) => item.id === id);
+    if (notify && target) {
+      showToast(`Removed from wishlist: ${target.title || target.name || 'Item'}`, 'info');
+    }
+    setWishlist((prev) => prev.filter((item) => item.id !== id));
+  }, [wishlist, showToast]);
 
   const toggleWishlist = useCallback((item, notify = true) => {
     if (!item) return;
-    setWishlist((prev) => {
-      const exists = prev.some((i) => i.id === item.id);
-      if (exists) {
-        if (notify) {
-          showToast(`Removed from wishlist: ${item.title || item.name || 'Item'}`, 'info');
-        }
-        return prev.filter((i) => i.id !== item.id);
-      } else {
-        if (notify) {
-          showToast(`Saved to wishlist: ${item.title || item.name || 'Item'}`, 'success');
-        }
-        return [...prev, item];
-      }
-    });
-  }, [showToast]);
+    const exists = wishlist.some((savedItem) => savedItem.id === item.id);
+    if (notify) {
+      showToast(
+        `${exists ? 'Removed from wishlist' : 'Saved to wishlist'}: ${item.title || item.name || 'Item'}`,
+        exists ? 'info' : 'success'
+      );
+    }
+    setWishlist((prev) => (
+      exists
+        ? prev.filter((savedItem) => savedItem.id !== item.id)
+        : [...prev, item]
+    ));
+  }, [wishlist, showToast]);
 
   const clearWishlist = useCallback((notify = false) => {
     setWishlist([]);
@@ -215,7 +163,6 @@ export function CartWishlistProvider({ children, initialCart, initialWishlist })
     // State
     cart,
     wishlist,
-    toast,
     cartCount,
     wishlistCount,
     cartSubtotal,
@@ -248,7 +195,6 @@ export function CartWishlistProvider({ children, initialCart, initialWishlist })
   }), [
     cart,
     wishlist,
-    toast,
     cartCount,
     wishlistCount,
     cartSubtotal,
@@ -269,51 +215,43 @@ export function CartWishlistProvider({ children, initialCart, initialWishlist })
   return (
     <CartWishlistContext.Provider value={value}>
       {children}
-      {toast && (
-        <div className="toast toast-bottom toast-end z-50 p-4 pointer-events-none">
-          <div className={`alert ${toast.type === 'success' ? 'alert-success text-white' : 'alert-info text-white'} text-xs font-bold shadow-2xl rounded-2xl py-2.5 px-4 flex items-center gap-2 pointer-events-auto`}>
-            <span>{toast.message}</span>
-            <button 
-              type="button" 
-              onClick={closeToast}
-              className="btn btn-ghost btn-xs text-white p-0 h-auto min-h-0 ml-1 opacity-75 hover:opacity-100"
-            >
-              x
-            </button>
-          </div>
-        </div>
-      )}
+      <ToastContainer
+        position="bottom-right"
+        autoClose={2600}
+        newestOnTop
+        closeOnClick
+        pauseOnHover
+        draggable
+        theme="colored"
+      />
     </CartWishlistContext.Provider>
   );
 }
 
 /**
  * Primary hook to access cart & wishlist.
- * If used outside CartWishlistProvider, it gracefully falls back to local component state synced with localStorage.
+ * If used outside CartWishlistProvider, it gracefully falls back to local component state.
  */
 export function useCartWishlist() {
   const context = useContext(CartWishlistContext);
   if (context) return context;
 
   // Fallback for standalone usage without Provider
-  const [cart, setCart] = useState(() => loadStorage(STORAGE_KEY_CART, []));
-  const [wishlist, setWishlist] = useState(() => loadStorage(STORAGE_KEY_WISHLIST, []));
-  const [toast, setToast] = useState(null);
-
-  useEffect(() => {
-    saveStorage(STORAGE_KEY_CART, cart);
-  }, [cart]);
-
-  useEffect(() => {
-    saveStorage(STORAGE_KEY_WISHLIST, wishlist);
-  }, [wishlist]);
+  const [cart, setCart] = useState([]);
+  const [wishlist, setWishlist] = useState([]);
 
   const showToast = useCallback((message, type = 'info') => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 2500);
+    const options = { position: 'bottom-right', autoClose: 2600 };
+    if (type === 'success') {
+      notifyToast.success(message, options);
+    } else if (type === 'error') {
+      notifyToast.error(message, options);
+    } else {
+      notifyToast.info(message, options);
+    }
   }, []);
 
-  const addToCart = useCallback((item, quantity = 1) => {
+  const addToCart = useCallback((item, quantity = 1, notify = true) => {
     if (!item) return;
     const addQty = Math.max(1, Number(quantity) || 1);
     setCart((prev) => {
@@ -325,7 +263,9 @@ export function useCartWishlist() {
       }
       return [...prev, { ...item, quantity: addQty }];
     });
-    showToast(`Added to cart: ${item.title || item.name || 'Item'}`, 'success');
+    if (notify) {
+      showToast(`Added to cart: ${item.title || item.name || 'Item'}`, 'success');
+    }
   }, [showToast]);
 
   const updateCartQty = useCallback((id, quantity) => {
@@ -352,27 +292,33 @@ export function useCartWishlist() {
 
   const toggleWishlist = useCallback((item) => {
     if (!item) return;
-    setWishlist((prev) => {
-      const exists = prev.some((i) => i.id === item.id);
-      if (exists) {
-        showToast(`Removed from wishlist: ${item.title || item.name || 'Item'}`, 'info');
-        return prev.filter((i) => i.id !== item.id);
-      } else {
-        showToast(`Saved to wishlist: ${item.title || item.name || 'Item'}`, 'success');
-        return [...prev, item];
-      }
-    });
-  }, [showToast]);
+    const exists = wishlist.some((savedItem) => savedItem.id === item.id);
+    showToast(
+      `${exists ? 'Removed from wishlist' : 'Saved to wishlist'}: ${item.title || item.name || 'Item'}`,
+      exists ? 'info' : 'success'
+    );
+    setWishlist((prev) => (
+      exists
+        ? prev.filter((savedItem) => savedItem.id !== item.id)
+        : [...prev, item]
+    ));
+  }, [wishlist, showToast]);
 
   const removeFromWishlist = useCallback((id) => {
     setWishlist((prev) => prev.filter((i) => i.id !== id));
     showToast('Removed from wishlist', 'info');
   }, [showToast]);
 
-  const buyNow = useCallback((item, onNavigate) => {
-    addToCart(item, 1);
+  const buyNow = useCallback((item, onNavigate, quantity = 1) => {
+    if (!item) return;
+    if (typeof onNavigate === 'number') {
+      quantity = onNavigate;
+      onNavigate = undefined;
+    }
+    addToCart(item, quantity, false);
+    showToast(`Proceeding to checkout: ${item.title || item.name || 'Item'}`, 'success');
     if (typeof onNavigate === 'function') onNavigate('/cart');
-  }, [addToCart]);
+  }, [addToCart, showToast]);
 
   const cartCount = cart.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
   const wishlistCount = wishlist.length;
@@ -381,7 +327,6 @@ export function useCartWishlist() {
   return {
     cart,
     wishlist,
-    toast,
     cartCount,
     wishlistCount,
     cartSubtotal,
@@ -400,7 +345,7 @@ export function useCartWishlist() {
     onUpdateCartQty: updateCartQty,
     onRemoveFromCart: removeFromCart,
     showToast,
-    closeToast: () => setToast(null)
+    closeToast: () => notifyToast.dismiss()
   };
 }
 
